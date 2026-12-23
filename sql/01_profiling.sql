@@ -41,3 +41,15 @@ SELECT * INTO dbo.s1_dedup FROM (
     ORDER BY order_id) AS rn
   FROM dbo.orders) t WHERE rn = 1;
 ALTER TABLE dbo.s1_dedup DROP COLUMN rn;
+
+
+
+SELECT order_id, customer_id, store_id, rider_id,
+       CASE UPPER(LTRIM(RTRIM(city)))
+         WHEN 'BLR' THEN 'Bengaluru' WHEN 'BANGALORE' THEN 'Bengaluru' WHEN 'BENGALURU' THEN 'Bengaluru'
+         WHEN 'BOMBAY' THEN 'Mumbai' WHEN 'MUMBAI' THEN 'Mumbai'
+         WHEN 'GURGAON' THEN 'Gurugram' WHEN 'GURUGRAM' THEN 'Gurugram'
+         WHEN 'HYD' THEN 'Hyderabad' WHEN 'HYDERABAD' THEN 'Hyderabad'
+       END AS city,
+       created_at, source_system, status, gmv, discount, delivery_fee, promo_code, promised_minutes, delivered_minutes
+INTO dbo.s3_city FROM dbo.s2_notest;
