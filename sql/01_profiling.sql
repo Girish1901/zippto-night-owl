@@ -32,3 +32,12 @@ FROM dbo.orders WHERE status = 'DELIVERED';
 SELECT COUNT(*) AS orders_unknown_customer FROM dbo.orders o LEFT JOIN dbo.customers c ON c.customer_id = o.customer_id WHERE c.customer_id IS NULL;
 
 SELECT COUNT(*) AS orders_unknown_store FROM dbo.orders o LEFT JOIN dbo.stores s ON s.store_id = o.store_id WHERE s.store_id IS NULL;
+
+
+SELECT * INTO dbo.s1_dedup FROM (
+  SELECT *, ROW_NUMBER() OVER (
+    PARTITION BY order_id, customer_id, store_id, rider_id, city, created_at, source_system, status,
+                 gmv, discount, delivery_fee, promo_code, promised_minutes, delivered_minutes, is_test
+    ORDER BY order_id) AS rn
+  FROM dbo.orders) t WHERE rn = 1;
+ALTER TABLE dbo.s1_dedup DROP COLUMN rn;
