@@ -1,0 +1,95 @@
+{
+  "answers": {
+    "q1": 316981,
+    "q2": [
+      {
+        "city": "Bengaluru",
+        "gmv": 32768928.7,
+        "refunds": -645156.96,
+        "net": 32123771.74
+      },
+      {
+        "city": "Mumbai",
+        "gmv": 29750190.0,
+        "refunds": -586162.51,
+        "net": 29164027.49
+      },
+      {
+        "city": "Gurugram",
+        "gmv": 17351666.92,
+        "refunds": -334294.26,
+        "net": 17017372.66
+      },
+      {
+        "city": "Hyderabad",
+        "gmv": 17133019.82,
+        "refunds": -317167.3,
+        "net": 16815852.52
+      }
+    ],
+    "q3_night": 29343,
+    "q3_total": 173726,
+    "q3_share": 0.16890390615106546,
+    "q4_night": 475.07597246361996,
+    "q4_day": 575.3007707278558,
+    "q5_night": 0.8031216985311659,
+    "q5_day": 0.6658401612378189,
+    "q6_night": -21.521774515216574,
+    "q6_day": 97.17427785265578,
+    "q6_before_store": 1429286.5704,
+    "q6_store": 2060800.0,
+    "q7": [
+      {
+        "city": "Hyderabad",
+        "orders": 5061,
+        "margin": -52.14308919185932
+      },
+      {
+        "city": "Gurugram",
+        "orders": 5239,
+        "margin": -50.654695896163396
+      },
+      {
+        "city": "Mumbai",
+        "orders": 8973,
+        "margin": -9.40840082469631
+      },
+      {
+        "city": "Bengaluru",
+        "orders": 10070,
+        "margin": -1.769187964250247
+      }
+    ],
+    "q8_rate": 0.8571587867975022,
+    "q8_repeat": 7687,
+    "q8_customers": 8968,
+    "q9_night": 0.02718752410706824,
+    "q9_day": 0.01810398084646295,
+    "q10": 3702,
+    "q11": 102224,
+    "q12_free": 0.74670584889563,
+    "q12_control": 0.6501291742416994,
+    "q12_lift": 0.14854997818945148,
+    "dates": 56,
+    "store_nights": 896,
+    "empty_store_nights": 0
+  },
+  "data_quality": {
+    "raw_rows": 340249,
+    "raw_duplicate_id_rows": 3702,
+    "exact_duplicate_rows": 1133,
+    "raw_test_rows": 917,
+    "test_rows_removed": 911,
+    "city_rows_fixed": 102007,
+    "utc_rows": 102224,
+    "normalized_duplicate_rows": 2558,
+    "final_rows": 335647,
+    "status_counts": {
+      "DELIVERED": 316981,
+      "REFUNDED": 10005,
+      "CANCELLED": 8661
+    },
+    "refund_rows": 10005,
+    "unmatched_refunds": 0
+  }
+}

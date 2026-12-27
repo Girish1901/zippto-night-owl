@@ -1,0 +1,6 @@
+step_no,step,rows_before,rows_after,rows_affected
+1,Identical rows,340249,339116,1133
+2,Test orders,339116,338205,911
+3,City spelling fixes,338205,338205,102007
+4,legacy_pos UTC to IST,338205,338205,102224
+5,Duplicate order_id + status after normalization,338205,335647,2558

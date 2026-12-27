@@ -5,7 +5,7 @@
 DROP TABLE IF EXISTS dbo.clean_log;
 CREATE TABLE dbo.clean_log (step_no INT, step VARCHAR(120), rows_before INT, rows_after INT, rows_affected INT);
 
--- Step 1: exact duplicates (all 15 columns identical)                     340,249 -> 338,727 (1,522)
+-- Step 1: remove exact duplicate rows (counts are written to clean_log)
 DROP TABLE IF EXISTS dbo.s1_dedup;
 SELECT * INTO dbo.s1_dedup FROM (
   SELECT *, ROW_NUMBER() OVER (
@@ -17,13 +17,13 @@ ALTER TABLE dbo.s1_dedup DROP COLUMN rn;
 INSERT INTO dbo.clean_log SELECT 1, 'Remove exact duplicate rows', (SELECT COUNT(*) FROM dbo.orders), (SELECT COUNT(*) FROM dbo.s1_dedup),
        (SELECT COUNT(*) FROM dbo.orders) - (SELECT COUNT(*) FROM dbo.s1_dedup);
 
--- Step 2: test orders                                                      338,727 -> 337,817 (910)
+-- Step 2: remove test orders
 DROP TABLE IF EXISTS dbo.s2_notest;
 SELECT * INTO dbo.s2_notest FROM dbo.s1_dedup WHERE is_test <> 'True';
 INSERT INTO dbo.clean_log SELECT 2, 'Remove test orders (is_test = True)', (SELECT COUNT(*) FROM dbo.s1_dedup), (SELECT COUNT(*) FROM dbo.s2_notest),
        (SELECT COUNT(*) FROM dbo.s1_dedup) - (SELECT COUNT(*) FROM dbo.s2_notest);
 
--- Step 3: city spellings (13 variants -> 4 cities)                         rows fixed: 101,798
+-- Step 3: city spellings (13 variants -> 4 cities)
 DROP TABLE IF EXISTS dbo.s3_city;
 SELECT order_id, customer_id, store_id, rider_id,
        CASE UPPER(LTRIM(RTRIM(city)))
@@ -37,7 +37,7 @@ INTO dbo.s3_city FROM dbo.s2_notest;
 INSERT INTO dbo.clean_log SELECT 3, 'Fix city spellings', (SELECT COUNT(*) FROM dbo.s2_notest), (SELECT COUNT(*) FROM dbo.s3_city),
        (SELECT COUNT(*) FROM dbo.s2_notest WHERE city COLLATE Latin1_General_CS_AS NOT IN ('Bengaluru','Mumbai','Gurugram','Hyderabad'));
 
--- Step 4: UTC -> IST for legacy_pos (+5h30m) and flags                      102,224 raw rows are UTC
+-- Step 4: UTC -> IST for legacy_pos (+5h30m); the raw source has 102,224 legacy_pos rows
 DROP TABLE IF EXISTS dbo.orders_clean;
 SELECT t.*,
        DATEPART(HOUR, t.created_ist) AS ist_hour,
@@ -52,7 +52,7 @@ FROM (SELECT *, CASE WHEN source_system = 'legacy_pos'
 INSERT INTO dbo.clean_log SELECT 4, 'Convert legacy_pos timestamps from UTC to IST', (SELECT COUNT(*) FROM dbo.s3_city), (SELECT COUNT(*) FROM dbo.orders_clean),
        (SELECT COUNT(*) FROM dbo.s3_city WHERE source_system = 'legacy_pos');
 
--- Step 5: same order logged twice (app + legacy_pos, or city-spelling variants). Keep the app copy.   337,817 -> 335,647 (2,170)
+-- Step 5: same order logged twice (app + legacy_pos, or city-spelling variants); keep the app copy.
 DROP TABLE IF EXISTS dbo.orders_final;
 SELECT * INTO dbo.orders_final FROM (
   SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id, status

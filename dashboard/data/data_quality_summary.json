@@ -1,0 +1,22 @@
+{
+  "raw_rows": 340249,
+  "raw_duplicate_id_rows": 3702,
+  "exact_duplicate_rows": 1133,
+  "raw_test_rows": 917,
+  "test_rows_removed": 911,
+  "city_rows_fixed": 102007,
+  "utc_rows": 102224,
+  "normalized_duplicate_rows": 2558,
+  "final_rows": 335647,
+  "status_counts": {
+    "DELIVERED": 316981,
+    "REFUNDED": 10005,
+    "CANCELLED": 8661
+  },
+  "refund_rows": 10005,
+  "unmatched_refunds": 0,
+  "launch_dates": 56,
+  "store_nights": 896,
+  "empty_store_nights": 0,
+  "night_store_cost": 2060800.0
+}

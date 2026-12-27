@@ -1,0 +1,9 @@
+*.zip
+*.bak
+.env
+__pycache__/
+.venv/
+/orders.csv
+/raw/
+/data/raw/
+/work/
