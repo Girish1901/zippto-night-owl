@@ -39,7 +39,7 @@ Margin: net revenue = 22% x (GMV - discount) + delivery fee; minus rider cost by
 Public live link: deploy this repository through Render using the included `render.yaml`. The local app runs at `http://127.0.0.1:8501`.
 
 Run locally after the analysis: `uv run --with-requirements requirements.txt streamlit run dashboard/app.py`.
-Deploy: Render Blueprint from this repository; `render.yaml` uses Render's always-on 0.5 CPU / 512 MB web service plan, installs dashboard dependencies, starts Streamlit on Render's `$PORT`, and checks `/_stcore/health`.
+Deploy: Render Blueprint from this repository; `render.yaml` installs dashboard dependencies, starts Streamlit on Render's `$PORT`, and checks `/_stcore/health`.
 The app reads only generated exports in `dashboard/data/`; its data-quality and answer tables come from this CSV-backed run.
 
 ## Submission files
