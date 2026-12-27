@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Zippto Night Owl order economics and experiment dashboard">
+  <title>Zippto Night Owl · Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root{--navy:#123b63;--blue:#1769aa;--gold:#b8862b;--paper:#f3f5f8;--ink:#1e293b;--muted:#64748b;--line:#e3e7ed}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px Arial,sans-serif}
+    .layout{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:100vh}
+    aside{background:var(--navy);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+    .side-brand{font-size:13px;font-weight:800;letter-spacing:1.5px}.side-sub{color:#d5e2f0;font-size:10px;letter-spacing:1.1px;margin:5px 0 23px}
+    aside h2{font-size:15px;margin:0 0 15px}label{display:block;font-size:12px;font-weight:650;margin:15px 0 6px}
+    select{width:100%;height:35px;padding:0 9px;border-radius:4px;border:1px solid #d9c38b;background:#f7f3e9;color:var(--ink);font-size:12px}
+    .week-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.reset{margin-top:20px;width:100%;height:36px;border:0;border-radius:18px;background:var(--gold);color:#fff;font-weight:700;cursor:pointer}
+    .side-note{font-size:10px;line-height:1.5;color:#d5e2f0;margin-top:18px}
+    main{padding:14px 18px 18px;min-width:0;max-width:1600px;margin:auto;width:100%}
+    .hero{background:var(--gold);border-radius:5px;color:#fff;min-height:86px;padding:13px 20px;position:relative;text-align:center;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+    .brand{font-size:10px;font-weight:800;letter-spacing:1.8px;color:#fff8e8}.hero h1{font-size:24px;margin:3px 0;font-weight:750}.hero p{font-size:12px;margin:0;color:#fff8e8}
+    .report-link{position:absolute;right:16px;top:50%;transform:translateY(-50%);border:1px solid #ffffff80;color:#fff;text-decoration:none;padding:8px 12px;border-radius:18px;font-size:11px}
+    .kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:10px}
+    .kpi{background:var(--gold);border-right:1px solid #ffffff70;min-height:73px;padding:9px 8px 7px}
+    .klabel{color:#fff8e8;font-size:9px;font-weight:750;line-height:1.2;letter-spacing:.2px}.kvalue{color:white;font-size:15px;font-weight:760;margin-top:6px;white-space:nowrap}.knote{color:#fff8e8;font-size:9px;margin-top:3px}
+    .section-title{color:var(--navy);font-size:15px;font-weight:750;margin:10px 0 3px}.caption{color:var(--muted);font-size:10px;margin:0 0 6px}
+    .weekly{display:grid;grid-template-columns:1fr 1fr;gap:14px}.city-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px;min-width:0}
+    .chart{width:100%;height:225px}.city-chart{height:210px}
+    .switches{display:flex;gap:0;margin:3px 0 2px;flex-wrap:wrap}
+    .switches button{border:1px solid #d9c38b;background:#fff;color:var(--navy);padding:7px 11px;cursor:pointer;font-size:11px}
+    .switches button:first-child{border-radius:16px 0 0 16px}.switches button:last-child{border-radius:0 16px 16px 0}
+    .switches button.active{background:var(--gold);color:#fff;border-color:var(--gold)}
+    .insight{margin:10px 0;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:5px;padding:11px 15px}
+    .insight h3{font-size:13px;color:var(--navy);margin:0 0 5px}.insight p{font-size:12px;line-height:1.45;margin:0;color:#334155}
+    .details-button{border:1px solid #cbd5e1;background:#fff;color:var(--navy);border-radius:5px;padding:8px 12px;cursor:pointer;margin:4px 0}
+    .detail-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.detail-controls label{margin:8px 0 4px}
+    .detail-controls select{min-width:150px}.detail-wrap{overflow:auto;max-height:360px;background:#fff;border:1px solid var(--line);border-radius:5px}
+    table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{position:sticky;top:0;background:#f7f3e9;color:var(--navy)}
+    .small-note{color:var(--muted);font-size:10px;margin-top:12px}
+    .loading{padding:18px;background:white;border:1px solid var(--line);border-radius:6px;color:var(--navy)}
+    @media(max-width:1050px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.city-row{grid-template-columns:1fr 1fr}.city-row .panel:last-child{grid-column:1/-1}}
+    @media(max-width:720px){.layout{display:block}aside{height:auto;position:relative;padding:14px}.week-pair{max-width:360px}.reset{max-width:220px}.weekly,.city-row{grid-template-columns:1fr}.city-row .panel:last-child{grid-column:auto}main{padding:10px}.hero{padding:12px;min-height:100px;align-items:flex-start;flex-direction:column;text-align:left}.report-link{position:static;transform:none;margin-top:8px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:last-child{grid-column:1/-1}.chart{height:220px}}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="side-brand">ZIPPTO</div><div class="side-sub">NIGHT OWL · PERFORMANCE DASHBOARD</div>
+    <h2>Filters</h2>
+    <label for="city">City</label><select id="city"><option>Loading…</option></select>
+    <label for="band">IST hour band</label><select id="band"></select>
+    <label>Week since launch</label><div class="week-pair"><select id="weekStart" aria-label="First week"></select><select id="weekEnd" aria-label="Last week"></select></div>
+    <label for="group">Experiment group</label><select id="group"></select>
+    <button class="reset" id="reset">Reset filters</button>
+    <div class="side-note">Night = 00:00–03:59 IST.<br>Since launch = 28 Sep 2026 onward.<br>Cleaned delivered orders only.</div>
+  </aside>
+  <main>
+    <header class="hero">
+      <div><div class="brand">ZIPPTO · NIGHT OWL</div><h1>Are night orders worth it?</h1><p>Demand, repeat habit and contribution margin · midnight–4 AM IST</p></div>
+      <a class="report-link" href="report.pdf" target="_blank" rel="noopener">Open report PDF</a>
+    </header>
+    <div id="loading" class="loading">Loading the cleaned dashboard data…</div>
+    <div id="dashboard" hidden>
+      <section class="kpis" id="kpis"></section>
+      <div class="section-title">Weekly demand</div>
+      <div class="caption">Day and night trends use IST order time. Hover a point for exact values.</div>
+      <section class="weekly">
+        <div class="panel"><div id="weeklyOrders" class="chart"></div></div>
+        <div class="panel"><div id="weeklyGmv" class="chart"></div></div>
+      </section>
+      <div class="section-title">City performance</div>
+      <section class="city-row">
+        <div class="panel"><div class="switches" data-switch="demand"><button class="active" data-value="Orders">Orders</button><button data-value="Net GMV">Net GMV</button></div><div id="cityDemand" class="city-chart"></div></div>
+        <div class="panel"><div class="switches" data-switch="service"><button class="active" data-value="Night repeat">Night repeat</button><button data-value="On-time">On-time</button></div><div id="cityService" class="city-chart"></div></div>
+        <div class="panel"><div class="switches" data-switch="economics"><button class="active" data-value="Night margin">Night margin</button><button data-value="Day margin">Day margin</button></div><div id="cityMargin" class="city-chart"></div></div>
+      </section>
+      <section class="insight"><h3>Decision at a glance</h3><p id="insight"></p></section>
+      <button class="details-button" id="toggleDetails">View order details</button>
+      <section id="details" hidden>
+        <div class="detail-controls">
+          <div><label for="detailCity">City</label><select id="detailCity"></select></div>
+          <div><label for="detailStore">Store</label><select id="detailStore"></select></div>
+          <button class="details-button" id="download">Download shown orders</button>
+        </div>
+        <div class="detail-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Store</th><th>City</th><th>Week</th><th>Hour band</th><th>GMV</th><th>Contribution before store</th><th>Experiment</th></tr></thead><tbody id="detailRows"></tbody></table></div>
+      </section>
+      <div class="small-note">Source: supplied Zippto v1.1 CSVs · data cleaned and validated against the SQL answers · all timestamps classified in IST.</div>
+    </div>
+  </main>
+</div>
+<script>
+const COLORS={navy:"#123b63",blue:"#1769aa",gold:"#b8862b",ink:"#1e293b",muted:"#64748b",grid:"#e3e7ed",red:"#c94845",green:"#23856d"};
+let payload=null,state={city:"All cities",band:"All hour bands",start:1,end:8,group:"All groups",demand:"Orders",service:"Night repeat",economics:"Night margin",detailCity:"",detailStore:""};
+const $=id=>document.getElementById(id), money=(v,d=0)=>!Number.isFinite(v)?"—":(v<0?"−":"")+"₹"+Math.abs(v).toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=1)=>Number.isFinite(v)?(100*v).toFixed(d)+"%":"—", sum=(rows,i)=>rows.reduce((a,r)=>a+(+r[i]||0),0);
+function addOptions(el,values,first){el.innerHTML="";if(first){const o=document.createElement("option");o.value=first[0];o.textContent=first[1];el.appendChild(o)}for(const v of values){const o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)}}
+function setSelects(){addOptions($("city"),payload.cities,["All cities","All cities"]);addOptions($("band"),payload.bands,["All hour bands","All hour bands"]);addOptions($("group"),payload.groups,["All groups","All groups"]);addOptions($("weekStart"),payload.weeks);addOptions($("weekEnd"),payload.weeks);$("weekStart").value=payload.weeks[0];$("weekEnd").value=payload.weeks[payload.weeks.length-1];addOptions($("detailCity"),payload.cities);syncState()}
+function syncState(){for(const id of ["city","band","group"])$(id).value=state[id];$("weekStart").value=state.start;$("weekEnd").value=state.end}
+function filtered(){return payload.rows.filter(r=>(state.city==="All cities"||r[3]===state.city)&&(state.band==="All hour bands"||r[5]===state.band)&&r[4]>=state.start&&r[4]<=state.end&&(state.group==="All groups"||r[14]===state.group))}
+function idleCost(city){if(!(state.group==="All groups"&&(state.band==="All hour bands"||state.band==="Night 00-04")))return 0;return payload.store_nights.reduce((a,r)=>a+((city==="All cities"||r[1]===city)&&r[2]>=state.start&&r[2]<=state.end&&r[3]===0?r[4]:0),0)}
+function nightRepeat(rows){const m=new Map();for(const r of rows){if(!r[6])continue;m.set(r[1],(m.get(r[1])||0)+1)}return m}
+function cityStats(rows){const m=new Map();for(const r of rows){if(!m.has(r[3]))m.set(r[3],[]);m.get(r[3]).push(r)}const out=[];for(const [city,rs] of m){const n=rs.filter(r=>r[6]===1),d=rs.filter(r=>r[6]===0),cust=nightRepeat(n),reps=[...cust.values()].filter(v=>v>=2).length;out.push({city,orders:rs.length,net:sum(rs,7)+sum(rs,8),ontime:rs.length?sum(rs,11)/rs.length:NaN,repeat:cust.size?reps/cust.size:NaN,nightMargin:n.length?(sum(n,9)-(state.group==="All groups"&&(state.band==="All hour bands"||state.band==="Night 00-04")?sum(n,10)+idleCost(city):0))/n.length:NaN,dayMargin:d.length?sum(d,9)/d.length:NaN})}return out.sort((a,b)=>a.city.localeCompare(b.city))}
+function layout(title,ytitle){return{title:{text:title,x:.03,font:{size:13,color:COLORS.ink}},paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"Arial",size:10,color:COLORS.ink},margin:{l:42,r:16,t:42,b:38},legend:{orientation:"h",y:1.1,x:.03,font:{size:10}},xaxis:{gridcolor:"rgba(0,0,0,0)",linecolor:COLORS.grid,tickfont:{color:COLORS.muted}},yaxis:{title:ytitle,gridcolor:COLORS.grid,zerolinecolor:"#c9d0d9",tickfont:{color:COLORS.muted}},hovermode:"x unified"}}
+function drawWeekly(rows){const weeks=[];for(let w=state.start;w<=state.end;w++)weeks.push(w);const traces=field=>["Day","Night"].map((period,idx)=>{const vals=weeks.map(w=>{const a=rows.filter(r=>r[4]===w&&((r[6]===1)===(period==="Night")));return field==="orders"?a.length:sum(a,7)+sum(a,8)});return{x:weeks.map(w=>"W"+w),y:vals,type:"scatter",mode:"lines+markers",name:period,line:{color:idx?COLORS.gold:COLORS.blue,width:2.5},marker:{size:6},hovertemplate:period+" · %{x}: %{y:,.0f}<extra></extra>"}});Plotly.react("weeklyOrders",traces("orders"),layout("Delivered orders by week","Orders"),{responsive:true,displayModeBar:false});const gm=layout("Net GMV by week","₹");gm.yaxis.tickformat="~s";Plotly.react("weeklyGmv",traces("gmv"),gm,{responsive:true,displayModeBar:false})}
+function drawDemand(stats){const field=state.demand==="Orders"?"orders":"net",sorted=[...stats].sort((a,b)=>a[field]-b[field]);Plotly.react("cityDemand",[{x:sorted.map(x=>x[field]),y:sorted.map(x=>x.city),type:"bar",orientation:"h",marker:{color:state.demand==="Orders"?COLORS.blue:COLORS.gold},text:sorted.map(x=>state.demand==="Orders"?x.orders.toLocaleString("en-IN"):money(x.net,0)),textposition:"outside",hovertemplate:"%{y}<br>%{x:,.0f}<extra></extra>"}],{...layout(state.demand==="Orders"?"Delivered orders":"Net GMV after refunds",state.demand==="Orders"?"Orders":"₹"),yaxis:{autorange:"reversed",gridcolor:"rgba(0,0,0,0)"}},{responsive:true,displayModeBar:false})}
+function drawService(stats){const field=state.service==="Night repeat"?"repeat":"ontime",sorted=[...stats].sort((a,b)=>a[field]-b[field]);Plotly.react("cityService",[{x:sorted.map(x=>x[field]*100),y:sorted.map(x=>x.city),type:"bar",orientation:"h",marker:{color:field==="repeat"?COLORS.gold:COLORS.blue},text:sorted.map(x=>Number.isFinite(x[field])?(x[field]*100).toFixed(1)+"%":"—"),textposition:"outside",hovertemplate:"%{y}<br>%{x:.1f}%<extra></extra>"}],{...layout(state.service==="Night repeat"?"Night repeat rate":"Orders delivered on time",state.service==="Night repeat"?"Customers with 2+ night orders (%)":"On-time delivery (%)"),xaxis:{range:[0,100],gridcolor:COLORS.grid},yaxis:{autorange:"reversed",gridcolor:"rgba(0,0,0,0)"}},{responsive:true,displayModeBar:false})}
+function drawMargin(stats){const field=state.economics==="Night margin"?"nightMargin":"dayMargin",good=stats.filter(x=>Number.isFinite(x[field])).sort((a,b)=>a[field]-b[field]);Plotly.react("cityMargin",[{x:good.map(x=>x[field]),y:good.map(x=>x.city),type:"bar",orientation:"h",marker:{color:good.map(x=>x[field]<0?COLORS.red:COLORS.green)},text:good.map(x=>money(x[field],0)),textposition:"outside",hovertemplate:"%{y}<br>₹%{x:,.2f} per order<extra></extra>"}],{...layout(state.economics+" per order","₹ per order"),yaxis:{autorange:"reversed",gridcolor:"rgba(0,0,0,0)"},xaxis:{gridcolor:COLORS.grid,zeroline:true,zerolinecolor:COLORS.muted}},{responsive:true,displayModeBar:false})}
+function renderCards(rows){const night=rows.filter(r=>r[6]===1),day=rows.filter(r=>r[6]===0),customers=nightRepeat(night),repeats=[...customers.values()].filter(v=>v>=2).length,fixed=state.group==="All groups"&&(state.band==="All hour bands"||state.band==="Night 00-04"),nMargin=night.length?(sum(night,9)-(fixed?sum(night,10)+idleCost(state.city):0))/night.length:NaN,dMargin=day.length?sum(day,9)/day.length:NaN,total=rows.length;
+const items=[["DELIVERED ORDERS",total.toLocaleString("en-IN"),"Selected filters"],["NET GMV","₹"+((sum(rows,7)+sum(rows,8))/1e7).toFixed(2)+" cr","After refunds"],["NIGHT SHARE",pct(total?night.length/total:NaN),"Of delivered orders"],["AOV · NIGHT / DAY",money(night.length?sum(night,7)/night.length:NaN)+" / "+money(day.length?sum(day,7)/day.length:NaN),"₹ per order"],["MARGIN · NIGHT / DAY",money(nMargin)+" / "+money(dMargin),"₹ per order"],["NIGHT REPEAT",pct(customers.size?repeats/customers.size:NaN),"Night customers with 2+ orders"],["ON-TIME · NIGHT / DAY",pct(night.length?sum(night,11)/night.length:NaN)+" / "+pct(day.length?sum(day,11)/day.length:NaN),"Within promised minutes"]];$("kpis").innerHTML=items.map(x=>'<div class="kpi"><div class="klabel">'+x[0]+'</div><div class="kvalue">'+x[1]+'</div><div class="knote">'+x[2]+'</div></div>').join("");return{night,day,nMargin,dMargin,repeat:customers.size?repeats/customers.size:NaN}}
+function renderInsight(stats,k){if(!k.night.length){$("insight").textContent="Select the night hour band to evaluate late-night economics and repeat behavior.";return}const worst=stats.filter(x=>Number.isFinite(x.nightMargin)).sort((a,b)=>a.nightMargin-b.nightMargin)[0],focus=worst?" Focus on "+worst.city+" ("+money(worst.nightMargin,2)+" per night order).":"";$("insight").textContent=k.nMargin<0?"Night orders lose "+money(Math.abs(k.nMargin),2)+" per order after store costs; "+pct(k.repeat)+" of night customers ordered 2+ times. Day orders contribute "+money(k.dMargin,2)+"."+focus:"Night orders contribute "+money(k.nMargin,2)+" per order; "+pct(k.repeat)+" of night customers ordered 2+ times."+focus}
+function renderDetails(rows){const city=state.detailCity||state.city||payload.cities[0];let data=rows.filter(r=>r[3]===city);const stores=[...new Set(data.map(r=>r[2]))].sort();if(!stores.includes(state.detailStore))state.detailStore=stores[0]||"";addOptions($("detailCity"),payload.cities);$("detailCity").value=city;addOptions($("detailStore"),stores);$("detailStore").value=state.detailStore;const shown=data.filter(r=>r[2]===state.detailStore).slice(0,200);$("detailRows").innerHTML=shown.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td><td>W"+r[4]+"</td><td>"+r[5]+"</td><td>"+money(r[7],0)+"</td><td>"+money(r[9],0)+"</td><td>"+r[14]+"</td></tr>").join("");$("download").onclick=()=>downloadRows(data.filter(r=>r[2]===state.detailStore))}
+function downloadRows(rows){const head=["order_id","customer_id","store_id","city","week","hour_band","gmv","margin_before_store","experiment_group"],q=x=>'"'+String(x??"").replaceAll('"','""')+'"',body=[head.map(q).join(","),...rows.map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],r[7],r[9],r[14]].map(q).join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:"text/csv"}));a.download="zippto_filtered_orders.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function render(){const rows=filtered();if(!rows.length){$("kpis").innerHTML="";$("insight").textContent="No orders match the current filters.";return}const k=renderCards(rows),stats=cityStats(rows);drawWeekly(rows);drawDemand(stats);drawService(stats);drawMargin(stats);renderInsight(stats,k);if(!$("details").hidden)renderDetails(rows)}
+function connect(){for(const id of ["city","band","group"]){$(id).onchange=()=>{state[id]=$(id).value;render()}}$("weekStart").onchange=()=>{state.start=+$("weekStart").value;if(state.start>state.end){state.end=state.start;$("weekEnd").value=state.end}render()};$("weekEnd").onchange=()=>{state.end=+$("weekEnd").value;if(state.end<state.start){state.start=state.end;$("weekStart").value=state.start}render()};$("reset").onclick=()=>{state={...state,city:"All cities",band:"All hour bands",start:payload.weeks[0],end:payload.weeks[payload.weeks.length-1],group:"All groups"};syncState();render()};document.querySelectorAll(".switches").forEach(group=>group.onclick=e=>{const b=e.target.closest("button");if(!b)return;group.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));state[group.dataset.switch]=b.dataset.value;render()});$("toggleDetails").onclick=()=>{$("details").hidden=!$("details").hidden;$("toggleDetails").textContent=$("details").hidden?"View order details":"Hide order details";if(!$("details").hidden){state.detailCity=state.city==="All cities"?payload.cities[0]:state.city;renderDetails(filtered())}};$("detailCity").onchange=()=>{state.detailCity=$("detailCity").value;state.detailStore="";renderDetails(filtered())};$("detailStore").onchange=()=>{state.detailStore=$("detailStore").value;renderDetails(filtered())}}
+async function main(){try{const res=await fetch("./dashboard_data.json.gz");if(!res.ok)throw new Error("data file returned "+res.status);if(!("DecompressionStream"in window))throw new Error("This browser is too old for gzip decompression.");const text=await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).text();payload=JSON.parse(text);setSelects();connect();$("loading").hidden=true;$("dashboard").hidden=false;render()}catch(e){$("loading").textContent="Dashboard data could not load: "+e.message+" · Try a current Chrome or Edge browser."}}
+main();
+</script>
+</body>
+</html>

@@ -42,6 +42,8 @@ Run locally after the analysis: `uv run --with-requirements requirements.txt str
 Deploy: Render Blueprint from this repository; `render.yaml` installs dashboard dependencies, starts Streamlit on Render's `$PORT`, and checks `/_stcore/health`.
 The app reads only generated exports in `dashboard/data/`; its data-quality and answer tables come from this CSV-backed run.
 
+For a static, browser-side deployment without an always-on Python server, use `cloudflare_site/` on Cloudflare Pages or Vercel. That version keeps the same filters, charts, and drill-down; deployment steps are in `cloudflare_site/README.md`.
+
 ## Submission files
 - [Report PDF](report/Zippto_Night_Owl_Report.pdf) (CFO memo on page 1)
 - [CFO memo](docs/cfo_memo.md)
